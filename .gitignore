@@ -1,0 +1,9 @@
+venv_observability/
+venv/
+__pycache__/
+*.pyc
+*.log
+logs/
+.env
+.phoenix
+.DS_Store

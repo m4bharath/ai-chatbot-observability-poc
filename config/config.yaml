@@ -1,0 +1,81 @@
+app:
+  name: "Chatbot Observability PoC"
+  version: "1.0.0"
+  debug: false
+
+llm:
+  provider: "openai"
+  endpoint_url: "https://api.groq.com/openai/v1"
+  model: "llama-3.3-70b-versatile"
+  api_key_env: "GROQ_API_KEY"
+  max_tokens: 1024
+  temperature: 0.2
+  timeout_seconds: 60
+
+embeddings:
+  provider: "huggingface"
+  model: "sentence-transformers/all-MiniLM-L6-v2"
+  dimensions: 384
+  batch_size: 100
+
+vector_store:
+  provider: "chromadb"                   # redis | chromadb
+  redis:
+    host: "localhost"
+    port: 6379
+    password_env: "REDIS_PASSWORD"    # leave value blank in .env if no auth
+    db: 0
+    index_name: "rag_index"
+    ttl_seconds: 86400
+  chromadb:
+    persist_directory: "./chroma_data"
+    collection_name: "rag_collection"
+
+data_agent:
+  max_rows_in_prompt: 50
+  sample_rows_on_large: true
+
+chat_agent:
+  chunk_size: 500
+  chunk_overlap: 50
+  top_k_results: 5
+
+router:
+  # file extensions that go to each agent
+  data_extensions: ["csv", "xlsx", "xls"]
+  chat_extensions: ["pdf", "txt", "docx", "doc"]
+
+audit:
+  enabled: true
+  file_path: "./audit/audit_log.jsonl"
+
+observability:
+  phoenix:
+    enabled: true
+    host: "localhost"
+    port: 6006
+    project_name: "chatbot-observability-poc"
+  dynatrace:
+    enabled: true                    # flip true once DT env is ready
+    otlp_endpoint_env: "DT_OTLP_ENDPOINT"
+    api_token_env: "DT_API_TOKEN"
+    service_name: "chatbot-observability-poc"
+    service_version: "1.0.0"
+    environment: "poc"
+  log_level: "INFO"
+  log_file: "./logs/app.log"
+
+load_test:
+  sidecar_host: "http://localhost:8502"
+  locust_ui_port: 8089
+  num_users: 20
+  spawn_rate: 5
+  run_time: "60s"
+  test_queries:
+    - "Summarize the document"
+    - "What are the key findings?"
+    - "List all important dates"
+    - "Who are the main stakeholders?"
+    - "What are the action items?"
+    - "Give me the top 5 rows"
+    - "What is the average value in the data?"
